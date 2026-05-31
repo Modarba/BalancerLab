@@ -1,30 +1,59 @@
 # BalancerLab
 
-A practical and educational Go project that demonstrates important distributed systems concepts such as load balancing, health checking, sticky sessions, caching, and asynchronous message queues.
+![Go](https://img.shields.io/badge/Go-1.24-blue)
+![Tests](https://img.shields.io/badge/tests-passing-brightgreen)
+![License](https://img.shields.io/badge/license-MIT-green)
+
+A practical and educational Go project that demonstrates core distributed systems concepts, including load balancing, health monitoring, sticky sessions, caching, and asynchronous message processing.
+
+BalancerLab provides a hands-on environment for exploring how modern backend systems handle traffic distribution, server failures, state management, and background workloads.
 
 The project runs as an HTTP API on `localhost:8080` and can be tested using Postman, a web browser, or PowerShell.
 
+---
+
 ## Features
 
-* Multiple Load Balancing Algorithms:
+### Load Balancing Algorithms
 
-  * Round Robin
-  * Least Connections
-  * Power of Two Choices (P2C)
-  * Weighted Round Robin
-  * Consistent Hashing
-  * Adaptive Load Balancing
-  * Join Idle Queue (JIQ)
-* Health Checker for monitoring server availability.
-* Cache Store with Cache Stampede protection.
-* Sticky Sessions using Cookies.
-* Asynchronous Message Queue using Go channels.
+* Round Robin
+* Least Connections
+* Power of Two Choices (P2C)
+* Weighted Round Robin
+* Consistent Hashing
+* Adaptive Load Balancing
+* Join Idle Queue (JIQ)
+
+### Additional Components
+
+* Health Checker for monitoring server availability
+* Cache Store with Cache Stampede protection
+* Sticky Sessions using Cookies
+* Asynchronous Message Queue using Go channels
 * Distributed Systems Demonstrations:
 
   * Latency
   * Partial Failure
   * Concurrency
-* Unit Tests for core packages.
+* Unit Tests for core packages
+
+---
+
+## Architecture
+
+BalancerLab is organized into independent packages, each responsible for a specific distributed systems concern:
+
+| Package     | Responsibility                     |
+| ----------- | ---------------------------------- |
+| `api`       | HTTP API endpoints                 |
+| `lb`        | Load balancing algorithms          |
+| `health`    | Server health monitoring           |
+| `cache`     | In-memory cache implementation     |
+| `session`   | Sticky session management          |
+| `messaging` | Asynchronous message processing    |
+| `demo`      | Distributed systems demonstrations |
+
+---
 
 ## Project Structure
 
@@ -61,23 +90,43 @@ The project runs as an HTTP API on `localhost:8080` and can be tested using Post
         └── manager_test.go
 ```
 
+---
+
 ## Requirements
 
-* Go installed on your machine.
-* Postman (optional) for API testing.
+* Go 1.24 or later
+* Postman (optional)
 
-To verify your Go installation:
+Verify your Go installation:
 
 ```powershell
 go version
 ```
 
-## Running the Project
+---
 
-Open a terminal inside the project directory:
+## Installation
+
+Clone the repository:
 
 ```powershell
-cd C:\Users\ASUS\Desktop\Go-App
+git clone <repository-url>
+cd BalancerLab
+```
+
+Install dependencies:
+
+```powershell
+go mod tidy
+```
+
+---
+
+## Running the Project
+
+Start the API server:
+
+```powershell
 go run .
 ```
 
@@ -87,9 +136,25 @@ If the application starts successfully, you should see:
 API server is running on http://localhost:8080
 ```
 
-The API is now ready for testing.
+The API is now ready to accept requests.
 
-## Testing with Postman
+---
+
+## Load Balancing Strategies
+
+| Strategy             | Description                                                   |
+| -------------------- | ------------------------------------------------------------- |
+| Round Robin          | Cycles through healthy servers sequentially                   |
+| Least Connections    | Selects the server with the fewest active connections         |
+| Power of Two Choices | Compares two random servers and picks the better one          |
+| Weighted Round Robin | Distributes requests according to server weights              |
+| Consistent Hashing   | Routes the same user to the same server whenever possible     |
+| Adaptive             | Considers server health and performance metrics               |
+| Join Idle Queue      | Assigns requests to servers that advertise themselves as idle |
+
+---
+
+## API Examples
 
 ### Health Check
 
@@ -97,7 +162,7 @@ The API is now ready for testing.
 GET http://localhost:8080/health
 ```
 
-Expected response:
+Response:
 
 ```json
 {
@@ -111,29 +176,31 @@ Expected response:
 GET http://localhost:8080/servers
 ```
 
-Returns the available servers along with their health status, connection count, and metrics.
+Returns all servers with their current state and metrics.
 
 ### Load Balancing
 
 ```http
 GET http://localhost:8080/lb/select?strategy=round_robin
+
 GET http://localhost:8080/lb/select?strategy=least_connections
+
 GET http://localhost:8080/lb/select?strategy=p2c
+
 GET http://localhost:8080/lb/select?strategy=weighted_round_robin
+
 GET http://localhost:8080/lb/select?strategy=adaptive
+
 GET http://localhost:8080/lb/select?strategy=consistent_hash&user_id=user-42
 ```
-
-Each request returns the server selected by the chosen algorithm.
 
 ### Update Server Health
 
 ```http
 POST http://localhost:8080/servers/health?name=server-3&healthy=true
+
 POST http://localhost:8080/servers/health?name=server-2&healthy=false
 ```
-
-This allows you to test how load-balancing algorithms skip unhealthy servers.
 
 ### Update Server Metrics
 
@@ -141,7 +208,10 @@ This allows you to test how load-balancing algorithms skip unhealthy servers.
 POST http://localhost:8080/servers/metrics?name=server-2&cpu=97&memory=70&errors=20
 ```
 
-If `cpu > 95` or `errors > 15`, the server is automatically marked as unhealthy.
+Servers are automatically marked unhealthy when:
+
+* CPU usage exceeds 95%
+* Error count exceeds 15
 
 ### Join Idle Queue (JIQ)
 
@@ -151,7 +221,7 @@ Register an idle server:
 POST http://localhost:8080/jiq/register?name=server-1
 ```
 
-Select the first available idle server:
+Select an idle server:
 
 ```http
 GET http://localhost:8080/jiq/select
@@ -165,19 +235,15 @@ Retrieve a cached value:
 GET http://localhost:8080/cache?key=config
 ```
 
-Repeat the request and you will receive the same cached value.
-
-Delete the cache entry:
+Delete a cached value:
 
 ```http
 DELETE http://localhost:8080/cache?key=config
 ```
 
-Request the value again and a new value will be generated.
-
 ### Message Queue
 
-Send a message:
+Publish a message:
 
 ```http
 POST http://localhost:8080/queue
@@ -197,7 +263,7 @@ View processed messages:
 GET http://localhost:8080/queue
 ```
 
-View pending message count:
+View pending messages:
 
 ```http
 GET http://localhost:8080/queue/pending
@@ -205,19 +271,21 @@ GET http://localhost:8080/queue/pending
 
 ### Sticky Sessions
 
-Create a sticky session associated with a server:
+Create a sticky session:
 
 ```http
 GET http://localhost:8080/session/set?server=server-1
 ```
 
-Retrieve the server associated with the current session:
+Retrieve the assigned server:
 
 ```http
 GET http://localhost:8080/session/get
 ```
 
-Note: Postman usually stores cookies automatically. If the second request does not work, ensure that Cookie Jar is enabled.
+> Note: Postman usually stores cookies automatically. Ensure Cookie Jar is enabled if session persistence does not work as expected.
+
+---
 
 ## Running Tests
 
@@ -227,53 +295,51 @@ Run all tests:
 go test ./...
 ```
 
-Expected successful output:
-
-```text
-ok  	go-app/internal/cache
-ok  	go-app/internal/health
-ok  	go-app/internal/lb
-ok  	go-app/internal/messaging
-ok  	go-app/internal/session
-```
-
-Run additional static analysis:
+Run static analysis:
 
 ```powershell
 go vet ./...
 ```
 
-If no output is displayed, no issues were detected.
-
-## Race Detector Notes
-
-You can run:
+Run the race detector:
 
 ```powershell
 go test -race ./...
 ```
 
-On Windows, this requires CGO to be enabled and a compiler such as `gcc` to be available in your system `PATH`. Without `gcc`, the command may fail even if the code and standard tests pass successfully.
+> On Windows, the race detector requires CGO to be enabled and a compiler such as GCC to be available in the system PATH.
+
+---
 
 ## Quick PowerShell Examples
 
-After starting the server:
-
 ```powershell
 Invoke-RestMethod http://localhost:8080/health
+
 Invoke-RestMethod http://localhost:8080/servers
+
 Invoke-RestMethod "http://localhost:8080/lb/select?strategy=round_robin"
+
 Invoke-RestMethod "http://localhost:8080/cache?key=config"
 ```
 
-## Overview
+---
 
-BalancerLab is more than a simple API. It serves as a mini laboratory for exploring distributed systems behavior:
+## Learning Goals
 
-* What happens when a server fails?
-* How is the best server selected?
-* How can a user consistently stay connected to the same server?
+BalancerLab helps demonstrate and experiment with questions such as:
+
+* What happens when a server becomes unavailable?
+* How can requests be distributed efficiently?
+* How do sticky sessions maintain user affinity?
 * How can cache stampedes be prevented?
-* How can background tasks be processed without blocking requests?
+* How can background processing improve responsiveness?
+* How do modern distributed systems balance reliability and performance?
 
-These concepts form the foundation of building scalable, resilient, and production-ready backend systems.
+These concepts form the foundation of scalable and resilient backend architectures.
+
+---
+
+## License
+
+Licensed under the MIT License.
